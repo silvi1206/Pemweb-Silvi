@@ -1,0 +1,26 @@
+id: RULE-02
+title: Deteksi Probing IDOR & Akses Tidak Berwenang Berulang (403 Forbidden)
+status: active
+severity: HIGH
+mitre_attack:
+  tactic: Discovery / Collection (TA0007 / TA0009)
+  technique: Valid Accounts / Object Enumeration (T1078)
+logsource:
+  product: cybershield
+  service: cybershield-app
+detection:
+  event_type: authz.access.denied
+  group_by: actor_id_or_ip
+  threshold: 3
+  window_seconds: 120
+  exclusions:
+    - actor_id: usr-qa-bot
+      source_ip: 192.0.2.50
+      reason: scheduled_qa_negative_test
+  tuning_notes: >-
+    Menambahkan pengecualian sempit (actor_id + source_ip + reason terverifikasi)
+    bagi bot pengujian regresi QA internal agar tidak menimbulkan alert fatigue
+    tanpa mengurangi deteksi probing IDOR pengguna nyata.
+false_positives:
+  - Skrip QA otomatis atau pengguna yang mengklik tautan analisis yang baru dihapus/dicabut.
+response_playbook: security/playbooks/pb-01-credential-compromise.md
