@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+    <marker id="arrow-navy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="470" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="960" height="58" rx="14" fill="#0f2547"/>
+  <rect x="0" y="40" width="960" height="18" fill="#0f2547"/>
+  <text x="28" y="34" fill="#ffffff" font-size="18" font-weight="700">Gambar 1. Alur Kontrol Akses PATCH /api/v1/analyses/[id] — Sebelum vs Sesudah Mitigasi IDOR (A01)</text>
+  <text x="28" y="50" fill="#cbd5e1" font-size="11">CyberShield · Next.js 16 + Better Auth + Prisma 7 · Multi-Role Access Control (PENGGUNA &amp; ADMIN)</text>
+
+  <!-- BEFORE Panel -->
+  <rect x="24" y="76" width="912" height="142" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+  <rect x="38" y="88" width="215" height="24" rx="6" fill="#be123c"/>
+  <text x="48" y="104" fill="#ffffff" font-size="12" font-weight="700">SEBELUM MITIGASI (RENTAN)</text>
+  <text x="266" y="104" fill="#881337" font-size="12" font-weight="600">Hanya cek login (ambilSesi), tanpa filter kepemilikan pemilikId</text>
+
+  <!-- Before nodes -->
+  <rect x="40" y="128" width="165" height="68" rx="8" fill="#ffffff" stroke="#fb7185" stroke-width="1.5"/>
+  <text x="122" y="150" text-anchor="middle" fill="#881337" font-size="12" font-weight="700">Budi (PENGGUNA)</text>
+  <text x="122" y="167" text-anchor="middle" fill="#475569" font-size="10.5">PATCH item milik Ani</text>
+  <text x="122" y="182" text-anchor="middle" fill="#64748b" font-size="10">cookie .lab/budi.txt</text>
+
+  <line x1="205" y1="162" x2="255" y2="162" stroke="#be123c" stroke-width="2" marker-end="url(#arrow-red)"/>
+
+  <rect x="260" y="128" width="175" height="68" rx="8" fill="#ffffff" stroke="#fb7185" stroke-width="1.5"/>
+  <text x="347" y="150" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">ambilSesi()</text>
+  <text x="347" y="167" text-anchor="middle" fill="#475569" font-size="10.5">Sesi valid (u-budi)</text>
+  <text x="347" y="182" text-anchor="middle" fill="#be123c" font-size="10">Lolos ke query DB</text>
+
+  <line x1="435" y1="162" x2="485" y2="162" stroke="#be123c" stroke-width="2" marker-end="url(#arrow-red)"/>
+
+  <rect x="490" y="128" width="215" height="68" rx="8" fill="#ffffff" stroke="#fb7185" stroke-width="1.5"/>
+  <text x="597" y="150" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">prisma.analysis.update</text>
+  <text x="597" y="167" text-anchor="middle" fill="#be123c" font-size="10.5" font-family="Consolas, monospace">where: { id }</text>
+  <text x="597" y="182" text-anchor="middle" fill="#9f1239" font-size="10">Tanpa filter pemilikId!</text>
+
+  <line x1="705" y1="162" x2="755" y2="162" stroke="#be123c" stroke-width="2" marker-end="url(#arrow-red)"/>
+
+  <rect x="760" y="128" width="156" height="68" rx="8" fill="#be123c"/>
+  <text x="838" y="152" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">200 OK (BOCOR)</text>
+  <text x="838" y="170" text-anchor="middle" fill="#ffe4e6" font-size="10.5">Data Ani terubah</text>
+  <text x="838" y="184" text-anchor="middle" fill="#fecdd3" font-size="9.5">bukti/a01-sebelum.txt</text>
+
+  <!-- AFTER Panel -->
+  <rect x="24" y="236" width="912" height="214" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <rect x="38" y="248" width="205" height="24" rx="6" fill="#047857"/>
+  <text x="48" y="264" fill="#ffffff" font-size="12" font-weight="700">SESUDAH MITIGASI (AMAN)</text>
+  <text x="256" y="264" fill="#065f46" font-size="12" font-weight="600">Validasi Zod strictObject + Cakupan Dinamis (ADMIN vs pemilikId) + Audit Log JSON</text>
+
+  <!-- After left nodes -->
+  <rect x="40" y="294" width="148" height="72" rx="8" fill="#ffffff" stroke="#34d399" stroke-width="1.5"/>
+  <text x="114" y="316" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">Request PATCH</text>
+  <text x="114" y="333" text-anchor="middle" fill="#475569" font-size="10">1. ambilSesi() -&gt; 401</text>
+  <text x="114" y="349" text-anchor="middle" fill="#475569" font-size="10">2. UUID + strictObject</text>
+
+  <line x1="188" y1="330" x2="226" y2="330" stroke="#1e3a5f" stroke-width="2" marker-end="url(#arrow-navy)"/>
+
+  <rect x="231" y="294" width="198" height="72" rx="8" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="330" y="315" text-anchor="middle" fill="#0f2547" font-size="11.5" font-weight="700">Cakupan Peran &amp; Pemilik</text>
+  <text x="330" y="333" text-anchor="middle" fill="#1e3a5f" font-size="10" font-family="Consolas, monospace">ADMIN ? {}</text>
+  <text x="330" y="349" text-anchor="middle" fill="#1e3a5f" font-size="10" font-family="Consolas, monospace">: { pemilikId: p.id }</text>
+
+  <line x1="429" y1="330" x2="467" y2="330" stroke="#1e3a5f" stroke-width="2" marker-end="url(#arrow-navy)"/>
+
+  <rect x="472" y="294" width="210" height="72" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.5"/>
+  <text x="577" y="315" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="700">prisma.analysis.updateMany</text>
+  <text x="577" y="333" text-anchor="middle" fill="#334155" font-size="10" font-family="Consolas, monospace">where: { id, ...cakupan }</text>
+  <text x="577" y="349" text-anchor="middle" fill="#475569" font-size="10">Atomik, cek count baris</text>
+
+  <!-- Branch 1: count === 0 -->
+  <path d="M 682 315 L 725 315 L 725 304 L 748 304" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="753" y="280" width="166" height="62" rx="8" fill="#ffffff" stroke="#be123c" stroke-width="1.5"/>
+  <text x="836" y="299" text-anchor="middle" fill="#be123c" font-size="11.5" font-weight="700">count === 0 (Budi)</text>
+  <text x="836" y="314" text-anchor="middle" fill="#475569" font-size="9.5">catatKejadian("akses_ditolak")</text>
+  <text x="836" y="329" text-anchor="middle" fill="#9f1239" font-size="10.5" font-weight="700">404 Not Found (Aman)</text>
+
+  <!-- Branch 2: count > 0 -->
+  <path d="M 682 345 L 725 345 L 725 388 L 748 388" fill="none" stroke="#047857" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <rect x="753" y="356" width="166" height="68" rx="8" fill="#047857"/>
+  <text x="836" y="378" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">count &gt; 0 (Ani / ADMIN)</text>
+  <text x="836" y="395" text-anchor="middle" fill="#d1fae5" font-size="10">revalidateTag("analyses")</text>
+  <text x="836" y="411" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">200 OK (Akses Sah)</text>
+
+  <!-- Footer note inside AFTER panel -->
+  <text x="42" y="432" fill="#065f46" font-size="10.5">Terverifikasi: docs/bukti/a01-sesudah.txt (Budi 404), curl Ani &amp; Admin (200), dan npx vitest run tests/api/item-idor.test.ts (4/4 lulus).</text>
+</svg>

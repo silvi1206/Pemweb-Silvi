@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="430" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="960" height="56" rx="14" fill="#0f2547"/>
+  <rect x="0" y="38" width="960" height="18" fill="#0f2547"/>
+  <text x="28" y="33" fill="#ffffff" font-size="18" font-weight="700">Gambar 2. Reproduksi &amp; Mitigasi OWASP A05: Injection (SQL Injection &amp; Stored XSS)</text>
+  <text x="28" y="49" fill="#cbd5e1" font-size="11">CyberShield · Parameterisasi Prisma findMany + Zod (SQLi) &amp; Auto-Escaping React JSX (Stored XSS)</text>
+
+  <!-- Left Column: SQL Injection -->
+  <rect x="24" y="74" width="446" height="334" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="24" y="74" width="446" height="34" rx="10" fill="#1e3a5f"/>
+  <rect x="24" y="96" width="446" height="12" fill="#1e3a5f"/>
+  <text x="40" y="96" fill="#ffffff" font-size="13" font-weight="700">A. SQL Injection — GET /api/v1/analyses?q=</text>
+
+  <!-- SQLi Before -->
+  <rect x="40" y="122" width="414" height="126" rx="8" fill="#fff1f2" stroke="#fda4af" stroke-width="1.2"/>
+  <text x="52" y="142" fill="#be123c" font-size="11.5" font-weight="700">SEBELUM: $queryRawUnsafe + Interpolasi String</text>
+  <rect x="52" y="150" width="390" height="34" rx="5" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="60" y="165" fill="#881337" font-size="10" font-family="Consolas, monospace">Payload: q = %' OR 1=1-- </text>
+  <text x="60" y="178" fill="#9f1239" font-size="9.5" font-family="Consolas, monospace">WHERE "isSafe"=true AND url ILIKE '%%' OR 1=1-- %'</text>
+  <line x1="247" y1="184" x2="247" y2="203" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-r)"/>
+  <rect x="52" y="207" width="390" height="30" rx="5" fill="#be123c"/>
+  <text x="247" y="226" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">BOCOR: 9 baris tampil, termasuk isSafe = false (a05-sql-sebelum.txt)</text>
+
+  <!-- SQLi After -->
+  <rect x="40" y="262" width="414" height="132" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+  <text x="52" y="282" fill="#047857" font-size="11.5" font-weight="700">SESUDAH: Prisma findMany + Zod max(50)</text>
+  <rect x="52" y="290" width="390" height="40" rx="5" fill="#ffffff" stroke="#a7f3d0"/>
+  <text x="60" y="306" fill="#065f46" font-size="10" font-family="Consolas, monospace">where: { isSafe: true, OR: [{ url: { contains: q } }] }</text>
+  <text x="60" y="321" fill="#047857" font-size="9.5">Nilai q dikirim sebagai parameter prepared statement (teks literal)</text>
+  <line x1="247" y1="330" x2="247" y2="349" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-g)"/>
+  <rect x="52" y="353" width="390" height="30" rx="5" fill="#047857"/>
+  <text x="247" y="372" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">AMAN: {"data":[],"meta":{"total":0}} (a05-sql-sesudah.txt)</text>
+
+  <!-- Right Column: Stored XSS -->
+  <rect x="490" y="74" width="446" height="334" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="490" y="74" width="446" height="34" rx="10" fill="#881337"/>
+  <rect x="490" y="96" width="446" height="12" fill="#881337"/>
+  <text x="506" y="96" fill="#ffffff" font-size="13" font-weight="700">B. Stored XSS — app/history/[id]/page.tsx</text>
+
+  <!-- XSS Before -->
+  <rect x="506" y="122" width="414" height="126" rx="8" fill="#fff1f2" stroke="#fda4af" stroke-width="1.2"/>
+  <text x="518" y="142" fill="#be123c" font-size="11.5" font-weight="700">SEBELUM: dangerouslySetInnerHTML</text>
+  <rect x="518" y="150" width="390" height="34" rx="5" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="526" y="165" fill="#881337" font-size="10" font-family="Consolas, monospace">DB recommendation: &lt;img src=x onerror=alert(1)&gt;</text>
+  <text x="526" y="178" fill="#9f1239" font-size="9.5">Auto-escaping React dilewati -&gt; browser mengeksekusi onerror</text>
+  <line x1="713" y1="184" x2="713" y2="203" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-r)"/>
+  <rect x="518" y="207" width="390" height="30" rx="5" fill="#be123c"/>
+  <text x="713" y="226" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">DIEKSEKUSI: Dialog alert(1) muncul (a05-xss-sebelum.png)</text>
+
+  <!-- XSS After -->
+  <rect x="506" y="262" width="414" height="132" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+  <text x="518" y="282" fill="#047857" font-size="11.5" font-weight="700">SESUDAH: Rendering Teks Standar React JSX</text>
+  <rect x="518" y="290" width="390" height="40" rx="5" fill="#ffffff" stroke="#a7f3d0"/>
+  <text x="526" y="306" fill="#065f46" font-size="10" font-family="Consolas, monospace">&lt;div&gt;{analysis.recommendation}&lt;/div&gt;</text>
+  <text x="526" y="321" fill="#047857" font-size="9.5">Karakter &lt; &gt; otomatis di-escape menjadi entitas HTML teks biasa</text>
+  <line x1="713" y1="330" x2="713" y2="349" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-g)"/>
+  <rect x="518" y="353" width="390" height="30" rx="5" fill="#047857"/>
+  <text x="713" y="372" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">AMAN: Tampil sebagai teks literal, 0 sisa dangerouslySetInnerHTML</text>
+</svg>
