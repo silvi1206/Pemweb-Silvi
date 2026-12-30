@@ -1,0 +1,9 @@
+﻿HTTP/1.1 200 OK
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+content-type: application/json
+Date: Tue, 15 Dec 2026 08:55:58 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"data":{"id":"bbbf362c-4911-4d34-a675-026cb5675795","url":"https://portal-kampus.contoh.test/panduan-keamanan","riskScore":10,"isSafe":true,"recommendation":"Diubah oleh Budi melalui celah IDOR (bukti sebelum mitigasi)","sha256":"14ac5c59affaa151d98661da304b759e421fb8c8c0d94c20c2347a642a3944e4","hmac":"253f94225470d74515f3fd49194097d5905f01fc90ae2baff371732643544b4a","createdAt":"2026-12-15T08:55:03.029Z","encryptedNotes":null,"userId":null,"pemilikId":"d13db918-16e7-4234-a3a7-df0c2e379a3a","indicators":[]}}

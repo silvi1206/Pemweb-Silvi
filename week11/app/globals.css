@@ -9,6 +9,8 @@
   --primary-soft: #f8e5eb;
   --border-soft: #f1dde3;
   --text-muted: #766b70;
+  --font-geist-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @theme inline {

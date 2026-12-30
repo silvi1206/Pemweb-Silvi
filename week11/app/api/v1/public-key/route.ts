@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { getServerKeyManager } from "@/lib/crypto/signature";
 
 /**
@@ -8,6 +8,20 @@ import { getServerKeyManager } from "@/lib/crypto/signature";
  * Kunci privat TIDAK PERNAH diekspos.
  */
 export async function GET() {
+  try {
+    await connection();
+  } catch (err) {
+    if (
+      !(
+        err instanceof Error &&
+        (err.message.includes("outside a request scope") ||
+          err.message.includes("called outside"))
+      )
+    ) {
+      throw err;
+    }
+  }
+
   const manager = getServerKeyManager();
   const keys = manager
     .listPublicKeys()
