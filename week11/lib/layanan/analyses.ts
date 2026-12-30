@@ -162,6 +162,24 @@ export async function buatAnalysisMilik(
 }
 
 /**
+ * Mengambil satu record Analysis dalam cakupan kepemilikan pengguna aktif.
+ * Mengembalikan `null` jika tidak ada atau bukan milik pengguna (anti-IDOR).
+ */
+export async function ambilAnalysisMilik(p: Pengguna, id: string) {
+  return prisma.analysis.findFirst({
+    where: {
+      id,
+      ...cakupanAnalysis(p),
+    },
+    include: {
+      indicators: {
+        orderBy: { createdAt: "asc" },
+      },
+    },
+  });
+}
+
+/**
  * Menghapus Analysis dalam cakupan kepemilikan pengguna secara atomik via `deleteMany`.
  * Mengembalikan `true` bila terhapus, atau `false` bila tidak ada / milik pengguna lain.
  */

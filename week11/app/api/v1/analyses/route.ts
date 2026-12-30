@@ -2,9 +2,9 @@ import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { ambilSesi } from "@/lib/dal";
 import { cariAnalysesAman } from "@/lib/layanan/analyses";
 import { encryptNote, decryptNote } from "@/lib/crypto/aead";
-import { getAuthContext } from "@/lib/auth/session";
 import {
   createAnalysisApiSchema,
   listAnalysesQuerySchema,
@@ -13,6 +13,7 @@ import {
 import {
   prismaErrorToProblem,
   readJsonBody,
+  unauthorizedProblem,
   validationProblem,
 } from "@/lib/api/problem";
 
@@ -164,6 +165,14 @@ export async function GET(request: Request) {
  * validasi JSON (400), validasi Zod (422), enkripsi AEAD, dan respons 201 + Location.
  */
 export async function POST(request: Request) {
+  const pengguna = await ambilSesi();
+  if (!pengguna) {
+    return unauthorizedProblem(
+      "Autentikasi diperlukan untuk membuat data analisis baru.",
+      COLLECTION_PATH
+    );
+  }
+
   const bodyResult = await readJsonBody(request, COLLECTION_PATH);
   if (!bodyResult.ok) {
     return bodyResult.response;
@@ -179,7 +188,6 @@ export async function POST(request: Request) {
   }
 
   try {
-    const auth = await getAuthContext();
     const {
       url,
       riskScore,
@@ -208,7 +216,8 @@ export async function POST(request: Request) {
         sha256,
         hmac,
         encryptedNotes: cipherNotes,
-        userId: auth.userId && auth.userId !== "test-admin-id" ? auth.userId : null,
+        pemilikId: pengguna.id,
+        userId: pengguna.id,
         indicators:
           indicators && indicators.length > 0
             ? {

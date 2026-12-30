@@ -112,3 +112,23 @@ Sesuai prinsip transparansi keamanan, beberapa batasan yang masih ada pada rilis
    - Pembatasan laju permintaan (*rate limiting*) berbasis IP/akun pada Nginx serta pembungkusan `prisma.$transaction()` pada skrip [`prisma/rotate-key.ts`](../prisma/rotate-key.ts) dicatat sebagai prioritas peningkatan Proyek Akhir.
 4. **Halaman Dashboard Admin Khusus**:
    - Peran `admin` sudah ditegakkan penuh pada sisi backend (RBAC & `revokeUserSessionsAction`), namun antarmuka panel administrasi terdedikasi di frontend belum dibuat pada `v0.3`.
+
+---
+
+## 6. Pengujian Otomatis & Audit Dependensi (Modul 12)
+
+### 6.1 Suite Pengujian Otomatis (Vitest 5 & Playwright)
+- **Unit & Integrasi (`vitest.config.mts`)**: Dipisahkan menjadi dua project (`unit` tanpa DB dan `integrasi` terhadap basis data khusus `produk_uji` dengan penjaga `DATABASE_URL` memuat `_uji` di `tests/setup-integrasi.ts` dan `scripts/cek-db-uji.ts`).
+- **Cakupan Kode (`npm run test:cakupan`, v8)**: Lulus ambang `lines >= 70%` dan `branches >= 60%` (**76,42% lines**, **68,21% branches** pada 17 berkas / 94 uji).
+- **End-to-End (`playwright.config.ts`)**: Dijalankan pada build produksi (`next build && next start -p 3100`) memakai `storageState` per akun (`pengguna1`, `pengguna2`, `admin`) untuk alur inti tambah analisis dan 5 skenario akses (pengalihan `/dasbor` → `/masuk`, `POST /api/v1/analyses` tanpa login → `401`, `GET /api/v1/pengguna` oleh `PENGGUNA` → `403`, `GET /api/v1/analyses/[id-p2]` oleh `pengguna1` → `404`, dan kontrol positif `ADMIN` → `200`).
+- **Pembaruan Dependensi Otomatis**: `.github/dependabot.yml` aktif (ekosistem `npm`, jadwal mingguan, maksimal 5 PR terbuka).
+
+### 6.2 Triase `npm audit --omit=dev --audit-level=high` ([`docs/bukti/audit-modul-12.txt`](bukti/audit-modul-12.txt))
+Setelah pembaruan Vitest ke `5.1.2` (yang menutup temuan kritis `tinypool` dan moderat `@vitest/mocker`), audit dependensi produksi mencatat **7 temuan (1 moderate, 4 high, 2 critical)** dengan kode keluar `1`:
+
+| Paket | Keparahan | Status & Alasan Tidak Menjalankan `--force` | Mitigasi / Tindak Lanjut |
+| :--- | :---: | :--- | :--- |
+| `next@16.3.8` | `CRITICAL` | Perbaikan (`next@16.5.3`) berada di luar rentang semver (`--force`). | Dijadwalkan upgrade terkendali ke `next@16.5.3+` diikuti `npm run build` dan seluruh suite Vitest + Playwright; saat ini Image Optimization SVG tidak diaktifkan dan seluruh rute sensitif dilindungi sesi server-side. |
+| `cross-spawn@7.0.0–7.1.0` | `CRITICAL` | Tersedia perbaikan non-breaking via `npm audit fix`. | Dijadwalkan `npm audit fix` (tanpa `--force`) + `npm ci` + uji regresi; CyberShield tidak memanggil `cross-spawn` dengan input pengguna di runtime web. |
+| `effect` & `mysql2` (via `prisma@7.10.1`) | `HIGH` | `--force` menyarankan *downgrade* destruktif ke `prisma@6.19.3` yang merusak `@prisma/adapter-pg` & `prisma.config.ts`. | Menolak *downgrade* mayor; CyberShield memakai PostgreSQL (`pg`), bukan MySQL, sehingga celah `mysql2` tidak tereksploitasi; menunggu patch minor Prisma 7.x melalui PR Dependabot. |
+| `semver` (via `sharp`) | `MODERATE` | Tersedia perbaikan non-breaking via `npm audit fix`. | Ikut ditutup bersama `npm audit fix` non-breaking. |

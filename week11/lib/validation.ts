@@ -31,7 +31,7 @@ export const createIndicatorItemSchema = z.object({
     .max(500, "Detail indikator maksimal 500 karakter."),
 });
 
-export const createAnalysisSchema = z.object({
+export const createAnalysisSchema = z.strictObject({
   url: urlSchema,
   riskScore: z
     .number()
@@ -41,7 +41,7 @@ export const createAnalysisSchema = z.object({
   recommendation: z
     .string()
     .trim()
-    .min(1, "recommendation tidak boleh kosong")
+    .min(3, "recommendation minimal 3 karakter.")
     .max(1000, "recommendation maksimal 1000 karakter."),
   sha256: z
     .string()
@@ -77,7 +77,7 @@ export const updateAnalysisSchema = z
     recommendation: z
       .string()
       .trim()
-      .min(1, "recommendation tidak boleh kosong")
+      .min(3, "recommendation minimal 3 karakter.")
       .max(1000, "recommendation maksimal 1000 karakter.")
       .optional(),
     sha256: z

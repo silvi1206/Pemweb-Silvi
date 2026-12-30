@@ -1,0 +1,9 @@
+﻿HTTP/1.1 404 Not Found
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+content-type: application/problem+json
+Date: Tue, 15 Dec 2026 08:57:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://cybershield.local/problems/not-found","title":"Not Found","status":404,"detail":"Data analisis tidak ditemukan.","instance":"/api/v1/analyses/bbbf362c-4911-4d34-a675-026cb5675795"}
